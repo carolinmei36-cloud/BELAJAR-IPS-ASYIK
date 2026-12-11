@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan IPS SD - Belajar Seru Bersama Koko!</title>
+    <!-- Google Fonts: Fredoka & Nunito untuk tampilan bulat ramah anak -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Canvas Confetti untuk efek perayaan -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'display': ['Fredoka', 'cursive', 'sans-serif'],
+                        'body': ['Nunito', 'sans-serif'],
+                    },
+                    colors: {
+                        'sky-soft': '#E0F2FE',
+                        'sun-yellow': '#FACC15',
+                        'sun-orange': '#FB923C',
+                        'leaf-green': '#4ADE80',
+                        'ocean-blue': '#38BDF8',
+                        'berry-pink': '#F472B6',
+                        'grape-purple': '#A78BFA'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #F0F9FF;
+            background-image: radial-gradient(#BAE6FD 2px, transparent 2px);
+            background-size: 28px 28px;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .font-fredoka {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Animasi Melayang & Memantul Lucu */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+        .animate-float {
+            animation: float 3.5s ease-in-out infinite;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.9) translateY(15px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .tab-content {
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* Gaya Kartu 3D Flip */
+        .flip-card {
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1.5rem;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Tombol 3D Empuk ala Game Anak */
+        .btn-3d {
+            transition: all 0.15s ease;
+            box-shadow: 0 6px 0 rgba(0,0,0,0.18);
+        }
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.18);
+        }
+
+        /* Pola Sertifikat */
+        .certificate-border {
+            background: #FFFBEB;
+            border: 12px solid #F59E0B;
+            box-shadow: inset 0 0 0 4px #FDE68A, 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Top Header / Info Siswa & Suara -->
+    <header class="bg-white/90 backdrop-blur-md border-b-4 border-sky-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <!-- Logo & Judul -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('beranda')">
+                <div class="w-11 h-11 bg-amber-400 rounded-2xl flex items-center justify-center text-2xl shadow-md border-2 border-amber-500 transform -rotate-3">
+                    🦎
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-sky-700 leading-tight">Petualangan IPS SD</h1>
+                    <p class="text-xs font-bold text-amber-600">Kegiatan Ekonomi & Kekayaan Alam</p>
+                </div>
+            </div>
+
+            <!-- Badge Nama Siswa & Kontrol Suara -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div id="student-badge" class="hidden bg-emerald-100 border-2 border-emerald-400 text-emerald-800 px-3 py-1.5 rounded-full text-xs sm:text-sm font-extrabold flex items-center gap-1.5 shadow-sm">
+                    <span>🎒</span>
+                    <span id="display-student-name">Penjelajah</span>
+                </div>
+                <button id="sound-toggle" onclick="toggleSound()" class="bg-sky-100 hover:bg-sky-200 text-sky-700 p-2.5 rounded-2xl border-2 border-sky-300 transition text-sm font-bold flex items-center gap-1" title="Suara Efek">
+                    <span id="sound-icon">🔊</span>
+                    <span class="hidden sm:inline">Suara</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigasi Tab Utama (Ramah Sentuhan) -->
+        <nav class="bg-sky-500 text-white px-2 py-2 overflow-x-auto">
+            <div class="max-w-5xl mx-auto flex justify-start sm:justify-center gap-1.5 sm:gap-3 min-w-max">
+                <button onclick="switchTab('beranda')" data-tab="beranda" class="nav-btn active px-3.5 py-2 rounded-xl font-fredoka text-sm sm:text-base font-semibold flex items-center gap-1.5 bg-amber-400 text-slate-900 shadow-md transition">
+                    <span>🏠</span> Beranda
+                </button>
+                <button onclick="switchTab('pengertian')" data-tab="pengertian" class="nav-btn px-3.5 py-2 rounded-xl font-fredoka text-sm sm:text-base font-semibold flex items-center gap-1.5 hover:bg-sky-400 transition">
+                    <span>💡</span> Pengertian Inti
+                </button>
+                <button onclick="switchTab('materi')" data-tab="materi" class="nav-btn px-3.5 py-2 rounded-xl font-fredoka text-sm sm:text-base font-semibold flex items-center gap-1.5 hover:bg-sky-400 transition">
+                    <span>📚</span> Materi & Contoh
+                </button>
+                <button onclick="switchTab('game')" data-tab="game" class="nav-btn px-3.5 py-2 rounded-xl font-fredoka text-sm sm:text-base font-semibold flex items-center gap-1.5 hover:bg-sky-400 transition">
+                    <span>🎮</span> Mini Game
+                </button>
+                <button onclick="switchTab('kuis')" data-tab="kuis" class="nav-btn px-3.5 py-2 rounded-xl font-fredoka text-sm sm:text-base font-semibold flex items-center gap-1.5 hover:bg-sky-400 transition">
+                    <span>🏆</span> Evaluasi Kuis
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Kotak Pesan Notifikasi (Pengganti alert) -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div id="toast-content" class="bg-slate-800 text-white px-5 py-3.5 rounded-2xl shadow-xl border-2 border-amber-400 flex items-center gap-3 font-bold text-sm sm:text-base">
+            <span id="toast-emoji" class="text-2xl">🌟</span>
+            <span id="toast-msg">Hebat sekali!</span>
+        </div>
+    </div>
+
+    <!-- KONTEN UTAMA -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- ==========================================
+             TAB 1: BERANDA / PETUALANGAN DIMULAI
+        =========================================== -->
+        <section id="tab-beranda" class="tab-content">
+            <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-xl border-4 border-amber-300 relative overflow-hidden">
+                <!-- Dekorasi Latar -->
+                <div class="absolute -top-10 -right-10 w-40 h-40 bg-amber-100 rounded-full opacity-60"></div>
+                <div class="absolute -bottom-12 -left-12 w-48 h-48 bg-sky-100 rounded-full opacity-60"></div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center relative z-10">
+                    <!-- Maskot Lucu SVG (Koko si Komodo Penjelajah) -->
+                    <div class="md:col-span-5 flex flex-col items-center">
+                        <div class="animate-float bg-gradient-to-b from-sky-100 to-emerald-100 p-6 rounded-full border-4 border-emerald-400 shadow-lg">
+                            <!-- Ilustrasi SVG Koko si Komodo Lucu -->
+                            <svg class="w-44 h-44 sm:w-52 sm:h-52" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Topi Penjelajah -->
+                                <ellipse cx="100" cy="48" rx="58" ry="14" fill="#D97706"/>
+                                <path d="M62 48C62 25 138 25 138 48H62Z" fill="#F59E0B"/>
+                                <rect x="65" y="40" width="70" height="7" rx="3" fill="#78350F"/>
+                                <!-- Badan Komodo -->
+                                <ellipse cx="100" cy="145" rx="45" ry="42" fill="#4ADE80" stroke="#16A34A" stroke-width="4"/>
+                                <ellipse cx="100" cy="150" rx="28" ry="28" fill="#BBF7D0"/>
+                                <!-- Kepala Komodo -->
+                                <rect x="55" y="48" width="90" height="72" rx="36" fill="#4ADE80" stroke="#16A34A" stroke-width="4"/>
+                                <!-- Pipi Merona -->
+                                <circle cx="70" cy="92" r="8" fill="#FDA4AF" opacity="0.8"/>
+                                <circle cx="130" cy="92" r="8" fill="#FDA4AF" opacity="0.8"/>
+                                <!-- Mata Besar Berbinar -->
+                                <circle cx="80" cy="76" r="11" fill="white" stroke="#1E293B" stroke-width="2.5"/>
+                                <circle cx="82" cy="75" r="5" fill="#1E293B"/>
+                                <circle cx="84" cy="73" r="2" fill="white"/>
+                                <circle cx="120" cy="76" r="11" fill="white" stroke="#1E293B" stroke-width="2.5"/>
+                                <circle cx="118" cy="75" r="5" fill="#1E293B"/>
+                                <circle cx="120" cy="73" r="2" fill="white"/>
+                                <!-- Senyum Ceria -->
+                                <path d="M84 96C90 106 110 106 116 96" stroke="#14532D" stroke-width="4" stroke-linecap="round"/>
+                                <!-- Syal Merah Pramuka/Penjelajah -->
+                                <path d="M68 115L100 132L132 115" stroke="#EF4444" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+                                <polygon points="100,126 92,145 108,145" fill="#DC2626"/>
+                                <!-- Tangan Melambai -->
+                                <path d="M56 135C38 125 32 108 42 100" stroke="#16A34A" stroke-width="10" stroke-linecap="round"/>
+                                <path d="M144 135C162 125 168 108 158 100" stroke="#16A34A" stroke-width="10" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <span class="mt-3 bg-amber-100 text-amber-800 border-2 border-amber-300 px-4 py-1 rounded-full font-fredoka font-bold text-sm">
+                            🦎 Halo! Aku Koko si Komodo!
+                        </span>
+                    </div>
+
+                    <!-- Teks Sambutan & Input Nama Siswa -->
+                    <div class="md:col-span-7 text-center md:text-left">
+                        <span class="inline-block bg-sky-100 text-sky-700 font-extrabold px-4 py-1.5 rounded-full text-xs sm:text-sm mb-3 border border-sky-300">
+                            ✨ Ilmu Pengetahuan Sosial (IPS) • Kelas 4 & 5 SD
+                        </span>
+                        <h2 class="text-3xl sm:text-4xl font-bold text-slate-800 mb-3 leading-tight">
+                            Ayo Jelajahi <span class="text-sky-600">Kegiatan Ekonomi</span> & <span class="text-emerald-600">Kekayaan Alam</span>!
+                        </h2>
+                        <p class="text-slate-600 text-base sm:text-lg mb-6 leading-relaxed">
+                            Pernahkah kamu bertanya bagaimana nasi sampai ke piringmu, atau dari mana asal ikan dan sayuran di pasar? Yuk, bertualang bersama Koko untuk mencari tahu!
+                        </p>
+
+                        <!-- Form Input Nama Siswa -->
+                        <div class="bg-amber-50 p-4 sm:p-5 rounded-2xl border-2 border-amber-300 mb-6">
+                            <label for="student-name-input" class="block font-fredoka font-semibold text-slate-700 mb-2 text-base">
+                                ✏️ Siapa nama penjelajah cilik kita hari ini?
+                            </label>
+                            <div class="flex flex-col sm:flex-row gap-3">
+                                <input type="text" id="student-name-input" placeholder="Ketik namamu di sini (contoh: Budi)..." 
+                                    class="flex-grow px-4 py-3 rounded-xl border-2 border-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-200 font-bold text-slate-800 text-base bg-white">
+                                <button onclick="startAdventure()" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-fredoka font-bold px-6 py-3 rounded-xl text-base sm:text-lg flex items-center justify-center gap-2">
+                                    <span>🚀 Mulai Belajar!</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Tujuan Pembelajaran -->
+                        <div class="bg-sky-50 rounded-2xl p-4 border-2 border-sky-200 text-left">
+                            <h3 class="font-fredoka font-bold text-sky-800 text-base mb-2 flex items-center gap-2">
+                                <span>🎯</span> Tujuan Petualangan Kita:
+                            </h3>
+                            <ul class="space-y-1.5 text-sm text-slate-700 font-semibold">
+                                <li class="flex items-start gap-2"><span class="text-emerald-500">✔</span> Memahami arti <strong>Produksi, Distribusi, dan Konsumsi</strong>.</li>
+                                <li class="flex items-start gap-2"><span class="text-emerald-500">✔</span> Mengenal berbagai pekerjaan sesuai kondisi alam Indonesia (pantai, dataran rendah, pegunungan).</li>
+                                <li class="flex items-start gap-2"><span class="text-emerald-500">✔</span> Bermain game mencocokkan & meraih sertifikat juara IPS!</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             TAB 2: PENGERTIAN INTI (FLIP CARDS)
+        =========================================== -->
+        <section id="tab-pengertian" class="tab-content hidden">
+            <div class="text-center mb-6">
+                <span class="bg-amber-200 text-amber-900 font-bold px-4 py-1 rounded-full text-sm">Tahap 1 • Konsep Dasar</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mt-2">💡 Pengertian Inti Kegiatan Ekonomi</h2>
+                <p class="text-slate-600 mt-1 font-semibold">Klik setiap kartu warna-warni di bawah ini untuk membalik dan membaca artinya!</p>
+            </div>
+
+            <!-- Kartu Pengertian Utama -->
+            <div class="bg-gradient-to-r from-sky-500 to-indigo-500 text-white rounded-3xl p-6 mb-8 shadow-lg border-4 border-sky-300 flex flex-col sm:flex-row items-center gap-5">
+                <div class="text-5xl sm:text-6xl bg-white/20 p-4 rounded-2xl">🏪</div>
+                <div>
+                    <h3 class="text-xl sm:text-2xl font-bold mb-1">Apa itu Kegiatan Ekonomi?</h3>
+                    <p class="text-sky-50 text-base sm:text-lg leading-relaxed">
+                        <strong>Kegiatan ekonomi</strong> adalah semua kegiatan yang dilakukan manusia untuk memenuhi kebutuhan hidupnya sehari-hari (seperti makanan, pakaian, dan tempat tinggal). Kegiatan ekonomi dibagi menjadi <strong>3 tahap utama</strong>!
+                    </p>
+                </div>
+            </div>
+
+            <!-- 3 Kartu Balik (Flip Cards) -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <!-- Kartu 1: Produksi -->
+                <div class="flip-card h-72" onclick="flipCard(this)">
+                    <div class="flip-card-inner">
+                        <!-- Depan -->
+                        <div class="flip-card-front bg-amber-400 border-4 border-amber-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                            <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center text-5xl mb-4 shadow-inner">🌾</div>
+                            <h3 class="text-2xl font-bold text-slate-900 mb-2">1. PRODUKSI</h3>
+                            <span class="bg-amber-600 text-white text-xs font-bold px-3 py-1 rounded-full animate-pulse">👆 Klik untuk membalik!</span>
+                        </div>
+                        <!-- Belakang -->
+                        <div class="flip-card-back bg-white border-4 border-amber-400 p-6 flex flex-col justify-between text-center shadow-lg">
+                            <div>
+                                <span class="bg-amber-100 text-amber-800 font-bold px-3 py-1 rounded-full text-xs">Pengertian Produksi</span>
+                                <h4 class="text-xl font-bold text-amber-600 mt-2 mb-2">Menghasilkan Barang/Jasa</h4>
+                                <p class="text-slate-700 text-sm sm:text-base font-semibold leading-relaxed">
+                                    Kegiatan membuat atau menghasilkan barang dan jasa. Orang yang melakukannya disebut <strong>PRODUSEN</strong>.
+                                </p>
+                            </div>
+                            <div class="bg-amber-50 p-2.5 rounded-xl text-xs font-bold text-amber-900">
+                                Contoh: Petani menanam padi, penjahit membuat baju.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kartu 2: Distribusi -->
+                <div class="flip-card h-72" onclick="flipCard(this)">
+                    <div class="flip-card-inner">
+                        <!-- Depan -->
+                        <div class="flip-card-front bg-sky-400 border-4 border-sky-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                            <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center text-5xl mb-4 shadow-inner">🚚</div>
+                            <h3 class="text-2xl font-bold text-white mb-2">2. DISTRIBUSI</h3>
+                            <span class="bg-sky-700 text-white text-xs font-bold px-3 py-1 rounded-full animate-pulse">👆 Klik untuk membalik!</span>
+                        </div>
+                        <!-- Belakang -->
+                        <div class="flip-card-back bg-white border-4 border-sky-400 p-6 flex flex-col justify-between text-center shadow-lg">
+                            <div>
+                                <span class="bg-sky-100 text-sky-800 font-bold px-3 py-1 rounded-full text-xs">Pengertian Distribusi</span>
+                                <h4 class="text-xl font-bold text-sky-600 mt-2 mb-2">Menyalurkan Barang</h4>
+                                <p class="text-slate-700 text-sm sm:text-base font-semibold leading-relaxed">
+                                    Kegiatan menyalurkan atau mengantar barang dari produsen ke pembeli. Pelakunya disebut <strong>DISTRIBUTOR</strong>.
+                                </p>
+                            </div>
+                            <div class="bg-sky-50 p-2.5 rounded-xl text-xs font-bold text-sky-900">
+                                Contoh: Sopir truk mengantar beras, kurir paket, pedagang pasar.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kartu 3: Konsumsi -->
+                <div class="flip-card h-72" onclick="flipCard(this)">
+                    <div class="flip-card-inner">
+                        <!-- Depan -->
+                        <div class="flip-card-front bg-emerald-400 border-4 border-emerald-500 p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                            <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center text-5xl mb-4 shadow-inner">🍚</div>
+                            <h3 class="text-2xl font-bold text-slate-900 mb-2">3. KONSUMSI</h3>
+                            <span class="bg-emerald-700 text-white text-xs font-bold px-3 py-1 rounded-full animate-pulse">👆 Klik untuk membalik!</span>
+                        </div>
+                        <!-- Belakang -->
+                        <div class="flip-card-back bg-white border-4 border-emerald-400 p-6 flex flex-col justify-between text-center shadow-lg">
+                            <div>
+                                <span class="bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-full text-xs">Pengertian Konsumsi</span>
+                                <h4 class="text-xl font-bold text-emerald-600 mt-2 mb-2">Menggunakan Barang/Jasa</h4>
+                                <p class="text-slate-700 text-sm sm:text-base font-semibold leading-relaxed">
+                                    Kegiatan memakai, makan, atau menghabiskan nilai guna barang/jasa. Pelakunya disebut <strong>KONSUMEN</strong>.
+                                </p>
+                            </div>
+                            <div class="bg-emerald-50 p-2.5 rounded-xl text-xs font-bold text-emerald-900">
+                                Contoh: Kamu makan nasi goreng, memakai seragam sekolah.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alur Perjalanan Nasi (Ilustrasi Visual) -->
+            <div class="bg-white rounded-3xl p-6 border-4 border-purple-200 shadow-md">
+                <h3 class="text-xl font-bold text-purple-800 text-center mb-4">🔄 Alur Perjalanan Semangkuk Nasi</h3>
+                <div class="flex flex-col md:flex-row items-center justify-around gap-4 text-center">
+                    <div class="bg-amber-50 p-4 rounded-2xl border-2 border-amber-300 w-full md:w-1/4">
+                        <div class="text-4xl mb-1">👨‍🌾🌾</div>
+                        <div class="font-bold text-amber-800">Petani Menanam Padi</div>
+                        <div class="text-xs text-slate-600 font-bold">(Produksi)</div>
+                    </div>
+                    <div class="text-3xl font-bold text-purple-400 transform rotate-90 md:rotate-0">➡️</div>
+                    <div class="bg-sky-50 p-4 rounded-2xl border-2 border-sky-300 w-full md:w-1/4">
+                        <div class="text-4xl mb-1">🚛🏪</div>
+                        <div class="font-bold text-sky-800">Beras Diantar ke Toko</div>
+                        <div class="text-xs text-slate-600 font-bold">(Distribusi)</div>
+                    </div>
+                    <div class="text-3xl font-bold text-purple-400 transform rotate-90 md:rotate-0">➡️</div>
+                    <div class="bg-emerald-50 p-4 rounded-2xl border-2 border-emerald-300 w-full md:w-1/4">
+                        <div class="text-4xl mb-1">👧🍛</div>
+                        <div class="font-bold text-emerald-800">Kamu Makan Nasi</div>
+                        <div class="text-xs text-slate-600 font-bold">(Konsumsi)</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6 text-right">
+                <button onclick="switchTab('materi')" class="btn-3d bg-sky-500 hover:bg-sky-600 text-white font-fredoka font-bold px-6 py-3 rounded-2xl text-base inline-flex items-center gap-2">
+                    <span>Lanjut ke Materi Mendalam</span> <span>➡️</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             TAB 3: MATERI MENDALAM & FAKTA UNIK
+        =========================================== -->
+        <section id="tab-materi" class="tab-content hidden">
+            <div class="text-center mb-6">
+                <span class="bg-emerald-200 text-emerald-900 font-bold px-4 py-1 rounded-full text-sm">Tahap 2 • Eksplorasi Alam</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mt-2">📚 Kekayaan Alam & Pekerjaan di Indonesia</h2>
+                <p class="text-slate-600 mt-1 font-semibold">Pilih wilayah di bawah ini untuk melihat jenis pekerjaannya dan klik tombol <strong>"Tahukah Kamu?"</strong></p>
+            </div>
+
+            <!-- Sub-Tab Wilayah Alam -->
+            <div class="flex flex-wrap justify-center gap-3 mb-6">
+                <button onclick="selectRegion('pantai')" id="reg-btn-pantai" class="reg-btn bg-sky-500 text-white border-2 border-sky-600 px-5 py-2.5 rounded-2xl font-fredoka font-bold shadow-md flex items-center gap-2 transition">
+                    <span>🏖️</span> Daerah Pantai & Laut
+                </button>
+                <button onclick="selectRegion('dataran')" id="reg-btn-dataran" class="reg-btn bg-white text-slate-700 border-2 border-slate-300 hover:bg-amber-50 px-5 py-2.5 rounded-2xl font-fredoka font-bold flex items-center gap-2 transition">
+                    <span>🌾</span> Dataran Rendah & Kota
+                </button>
+                <button onclick="selectRegion('gunung')" id="reg-btn-gunung" class="reg-btn bg-white text-slate-700 border-2 border-slate-300 hover:bg-emerald-50 px-5 py-2.5 rounded-2xl font-fredoka font-bold flex items-center gap-2 transition">
+                    <span>⛰️</span> Dataran Tinggi & Gunung
+                </button>
+            </div>
+
+            <!-- Konten Dinamis Wilayah -->
+            <div id="region-display" class="bg-white rounded-3xl p-6 sm:p-8 border-4 border-sky-300 shadow-xl mb-6">
+                <!-- Diisi melalui JavaScript -->
+            </div>
+
+            <!-- Kotak Interaktif Tahukah Kamu? -->
+            <div class="bg-amber-100 rounded-3xl p-6 border-4 border-amber-400 shadow-md">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <div class="text-4xl sm:text-5xl bg-white p-3 rounded-2xl shadow-sm">🤔</div>
+                        <div>
+                            <h3 class="text-xl font-bold text-amber-900">Pojok "Tahukah Kamu?"</h3>
+                            <p id="fun-fact-text" class="text-amber-950 font-semibold text-sm sm:text-base mt-1">
+                                Indonesia adalah negara maritim terbesar di dunia dengan lebih dari 17.000 pulau!
+                            </p>
+                        </div>
+                    </div>
+                    <button onclick="nextFunFact()" class="btn-3d bg-amber-500 hover:bg-amber-600 text-white font-fredoka font-bold px-5 py-3 rounded-2xl whitespace-nowrap text-sm sm:text-base">
+                        ✨ Fakta Lainnya!
+                    </button>
+                </div>
+            </div>
+
+            <div class="mt-6 flex justify-between">
+                <button onclick="switchTab('pengertian')" class="btn-3d bg-slate-200 hover:bg-slate-300 text-slate-800 font-fredoka font-bold px-5 py-3 rounded-2xl text-base">
+                    ⬅️ Kembali
+                </button>
+                <button onclick="switchTab('game')" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-fredoka font-bold px-6 py-3 rounded-2xl text-base">
+                    Main Mini Game 🎮 ➡️
+                </button>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             TAB 4: MINI GAME MENCOCOKKAN PASANGAN
+        =========================================== -->
+        <section id="tab-game" class="tab-content hidden">
+            <div class="text-center mb-6">
+                <span class="bg-pink-200 text-pink-900 font-bold px-4 py-1 rounded-full text-sm">Tahap 3 • Latihan Seru</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mt-2">🎮 Mini Game: Cocokkan Pasangannya!</h2>
+                <p class="text-slate-600 mt-1 font-semibold">Klik satu kartu di <strong>Kolom Kiri</strong>, lalu klik pasangan yang tepat di <strong>Kolom Kanan</strong>!</p>
+            </div>
+
+            <!-- Status Skor Mini Game -->
+            <div class="bg-white rounded-2xl p-4 border-2 border-purple-300 shadow-sm mb-6 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2 font-fredoka font-bold text-lg text-purple-800">
+                    <span>⭐ Bintang Terkumpul:</span>
+                    <span id="game-stars" class="bg-amber-100 text-amber-700 px-3 py-1 rounded-xl border border-amber-300">0 / 5</span>
+                </div>
+                <button onclick="initMatchingGame()" class="bg-purple-100 hover:bg-purple-200 text-purple-800 font-bold px-4 py-2 rounded-xl text-sm transition flex items-center gap-1.5">
+                    <span>🔄</span> Acak Ulang Permainan
+                </button>
+            </div>
+
+            <!-- Area Permainan 2 Kolom -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Kolom Kiri (Contoh Aktivitas) -->
+                <div class="bg-sky-50 p-5 rounded-3xl border-4 border-sky-200">
+                    <h3 class="font-fredoka font-bold text-sky-800 text-center mb-4 text-lg">1️⃣ Pilih Contoh Kegiatan</h3>
+                    <div id="game-left-col" class="space-y-3">
+                        <!-- Diisi via JS -->
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan (Kategori / Jawaban) -->
+                <div class="bg-amber-50 p-5 rounded-3xl border-4 border-amber-200">
+                    <h3 class="font-fredoka font-bold text-amber-800 text-center mb-4 text-lg">2️⃣ Pilih Pasangan yang Tepat</h3>
+                    <div id="game-right-col" class="space-y-3">
+                        <!-- Diisi via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pesan Kemenangan Mini Game -->
+            <div id="game-win-banner" class="hidden mt-6 bg-gradient-to-r from-emerald-400 to-teal-500 text-white p-6 rounded-3xl text-center shadow-xl border-4 border-emerald-200">
+                <div class="text-5xl mb-2">🎉🏆🎉</div>
+                <h3 class="text-2xl font-bold mb-1">Luar Biasa! Semua Pasangan Cocok!</h3>
+                <p class="font-semibold mb-4">Kamu sudah siap menghadapi tantangan Evaluasi Kuis!</p>
+                <button onclick="switchTab('kuis')" class="btn-3d bg-amber-400 text-slate-900 font-fredoka font-bold px-6 py-3 rounded-2xl text-lg">
+                    Mulai Evaluasi Kuis Sekarang! 🚀
+                </button>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             TAB 5: EVALUASI / KUIS & SERTIFIKAT
+        =========================================== -->
+        <section id="tab-kuis" class="tab-content hidden">
+            <div class="text-center mb-6">
+                <span class="bg-purple-200 text-purple-900 font-bold px-4 py-1 rounded-full text-sm">Tahap Akhir • Uji Kemampuan</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mt-2">🏆 Evaluasi Kuis Petualang IPS</h2>
+                <p class="text-slate-600 mt-1 font-semibold">Jawab 6 pertanyaan berikut dengan teliti untuk mendapatkan Sertifikat Juara!</p>
+            </div>
+
+            <!-- Kontainer Kuis -->
+            <div id="quiz-container" class="bg-white rounded-3xl p-6 sm:p-8 border-4 border-purple-300 shadow-xl">
+                <!-- Progress Bar -->
+                <div class="mb-6">
+                    <div class="flex justify-between text-sm font-bold text-slate-600 mb-1.5">
+                        <span id="quiz-progress-text">Soal 1 dari 6</span>
+                        <span id="quiz-score-live" class="text-emerald-600">Skor: 0</span>
+                    </div>
+                    <div class="w-full bg-slate-200 h-4 rounded-full overflow-hidden p-0.5">
+                        <div id="quiz-progress-bar" class="bg-gradient-to-r from-sky-400 to-purple-500 h-full rounded-full transition-all duration-300" style="width: 16.6%"></div>
+                    </div>
+                </div>
+
+                <!-- Pertanyaan -->
+                <div class="bg-purple-50 rounded-2xl p-5 border-2 border-purple-200 mb-6 flex items-center gap-4">
+                    <div id="quiz-emoji" class="text-5xl bg-white p-3 rounded-2xl shadow-sm">🌾</div>
+                    <h3 id="quiz-question" class="text-lg sm:text-xl font-bold text-slate-800 leading-snug">
+                        Memuat pertanyaan...
+                    </h3>
+                </div>
+
+                <!-- Pilihan Jawaban -->
+                <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-6">
+                    <!-- Opsi diisi JS -->
+                </div>
+
+                <!-- Kotak Pembahasan Jawaban -->
+                <div id="quiz-explanation" class="hidden rounded-2xl p-4 mb-6 border-2 font-semibold text-sm sm:text-base">
+                    <!-- Pembahasan diisi JS -->
+                </div>
+
+                <!-- Tombol Lanjut Soal -->
+                <div class="text-right">
+                    <button id="quiz-next-btn" onclick="nextQuestion()" class="hidden btn-3d bg-purple-600 hover:bg-purple-700 text-white font-fredoka font-bold px-6 py-3 rounded-2xl text-base">
+                        Soal Berikutnya ➡️
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kontainer Hasil & Sertifikat Kelulusan -->
+            <div id="certificate-container" class="hidden">
+                <div class="certificate-border rounded-3xl p-6 sm:p-10 text-center relative overflow-hidden">
+                    <!-- Pita Dekorasi -->
+                    <div class="text-5xl sm:text-6xl mb-3">🏅</div>
+                    <span class="bg-amber-200 text-amber-900 font-extrabold px-4 py-1 rounded-full text-xs sm:text-sm uppercase tracking-wider">
+                        Sertifikat Kelulusan Petualangan IPS
+                    </span>
+                    <h3 class="text-2xl sm:text-4xl font-bold text-slate-800 mt-3 mb-2">Diberikan Kepada:</h3>
+                    
+                    <div id="cert-student-name" class="text-3xl sm:text-5xl font-fredoka font-bold text-sky-700 underline decoration-amber-400 decoration-wavy underline-offset-8 my-4">
+                        Penjelajah Hebat
+                    </div>
+
+                    <p class="text-slate-700 font-semibold text-base sm:text-lg max-w-xl mx-auto mt-4">
+                        Telah berhasil menyelesaikan petualangan belajar <strong>Kegiatan Ekonomi & Kekayaan Alam Indonesia</strong> dengan predikat:
+                    </p>
+
+                    <div id="cert-predicate" class="inline-block bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-fredoka font-bold text-xl sm:text-2xl px-6 py-2.5 rounded-2xl shadow-md my-4">
+                        🌟 JUARA IPS HEBAT! 🌟
+                    </div>
+
+                    <div class="text-xl font-bold text-slate-800 mb-6">
+                        Nilai Akhir: <span id="cert-final-score" class="text-3xl text-amber-600">100</span> / 100
+                    </div>
+
+                    <div class="flex flex-wrap justify-center items-center gap-6 pt-4 border-t-2 border-amber-200 text-sm font-bold text-slate-600">
+                        <div>🦎 Koko si Komodo<br><span class="text-xs font-normal">Pemandu Petualangan</span></div>
+                        <div>📅 <span id="cert-date">Hari Ini</span><br><span class="text-xs font-normal">Tanggal Kelulusan</span></div>
+                    </div>
+                </div>
+
+                <!-- Tombol Ulangi Kuis -->
+                <div class="mt-6 flex flex-wrap justify-center gap-4">
+                    <button onclick="restartQuiz()" class="btn-3d bg-sky-500 hover:bg-sky-600 text-white font-fredoka font-bold px-6 py-3 rounded-2xl text-base flex items-center gap-2">
+                        <span>🔄</span> Coba Kuis Lagi
+                    </button>
+                    <button onclick="switchTab('beranda')" class="btn-3d bg-amber-400 hover:bg-amber-500 text-slate-900 font-fredoka font-bold px-6 py-3 rounded-2xl text-base flex items-center gap-2">
+                        <span>🏠</span> Kembali ke Beranda
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t-2 border-sky-200 py-4 text-center text-xs sm:text-sm text-slate-500 font-semibold mt-auto">
+        Dibuat dengan ❤️ untuk Siswa SD Indonesia • Belajar IPS Jadi Seru & Menyenangkan!
+    </footer>
+
+    <!-- JAVASCRIPT INTERAKTIF -->
+    <script>
+        // ==========================================
+        // 1. SISTEM EFEK SUARA (WEB AUDIO API)
+        // ==========================================
+        let soundEnabled = true;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playTone(freq, type = 'sine', duration = 0.15, delay = 0) {
+            if (!soundEnabled) return;
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + duration);
+            } catch (e) {}
+        }
+
+        function playSound(effect) {
+            if (effect === 'click') playTone(520, 'sine', 0.08);
+            if (effect === 'flip') playTone(440, 'triangle', 0.12);
+            if (effect === 'correct') {
+                playTone(523.25, 'sine', 0.12, 0);    // C5
+                playTone(659.25, 'sine', 0.12, 0.1);  // E5
+                playTone(783.99, 'sine', 0.25, 0.2);  // G5
+            }
+            if (effect === 'wrong') {
+                playTone(250, 'sawtooth', 0.15, 0);
+                playTone(200, 'sawtooth', 0.25, 0.12);
+            }
+            if (effect === 'win') {
+                playTone(523.25, 'triangle', 0.12, 0);
+                playTone(659.25, 'triangle', 0.12, 0.1);
+                playTone(783.99, 'triangle', 0.12, 0.2);
+                playTone(1046.50, 'triangle', 0.4, 0.3);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+            showToast(soundEnabled ? 'Suara diaktifkan!' : 'Suara dimatikan', soundEnabled ? '🔊' : '🔇');
+        }
+
+        // ==========================================
+        // 2. NOTIFIKASI TOAST & NAVIGASI TAB
+        // ==========================================
+        let toastTimeout;
+        function showToast(msg, emoji = '🌟') {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-msg').textContent = msg;
+            document.getElementById('toast-emoji').textContent = emoji;
+            box.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                box.classList.add('translate-y-24', 'opacity-0');
+            }, 2600);
+        }
+
+        function switchTab(tabId) {
+            playSound('click');
+            // Sembunyikan semua tab
+            document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
+            // Tampilkan tab terpilih
+            const target = document.getElementById('tab-' + tabId);
+            if (target) target.classList.remove('hidden');
+
+            // Perbarui tombol navigasi
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.classList.add('bg-amber-400', 'text-slate-900', 'shadow-md');
+                    btn.classList.remove('hover:bg-sky-400');
+                } else {
+                    btn.classList.remove('bg-amber-400', 'text-slate-900', 'shadow-md');
+                    btn.classList.add('hover:bg-sky-400');
+                }
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // 3. BERANDA: INPUT NAMA SISWA
+        // ==========================================
+        let studentName = 'Penjelajah Cilik';
+
+        function startAdventure() {
+            const input = document.getElementById('student-name-input').value.trim();
+            if (input.length > 0) {
+                studentName = input;
+            }
+            document.getElementById('display-student-name').textContent = studentName;
+            document.getElementById('student-badge').classList.remove('hidden');
+            playSound('correct');
+            showToast(`Semangat belajar, ${studentName}!`, '🎉');
+            switchTab('pengertian');
+        }
+
+        // ==========================================
+        // 4. PENGERTIAN INTI: FLIP CARD
+        // ==========================================
+        function flipCard(cardElement) {
+            playSound('flip');
+            cardElement.classList.toggle('flipped');
+        }
+
+        // ==========================================
+        // 5. MATERI MENDALAM & FAKTA UNIK
+        // ==========================================
+        const regionData = {
+            pantai: {
+                title: '🏖️ Daerah Pantai & Laut',
+                color: 'sky',
+                desc: 'Indonesia memiliki garis pantai yang sangat panjang. Masyarakat di sekitar pantai memanfaatkan kekayaan laut untuk memenuhi kebutuhan hidup.',
+                jobs: [
+                    { icon: '🎣', name: 'Nelayan', detail: 'Menangkap ikan, udang, dan cumi-cumi di laut.' },
+                    { icon: '🧂', name: 'Petani Garam', detail: 'Mengeringkan air laut menjadi kristal garam.' },
+                    { icon: '🚤', name: 'Pemandu Wisata', detail: 'Mengantar wisatawan menikmati keindahan pantai.' }
+                ]
+            },
+            dataran: {
+                title: '🌾 Dataran Rendah & Perkotaan',
+                color: 'amber',
+                desc: 'Dataran rendah memiliki tanah yang subur dan akses jalan yang mudah, sehingga cocok untuk pertanian maupun pusat perdagangan.',
+                jobs: [
+                    { icon: '👨‍🌾', name: 'Petani Padi & Jagung', detail: 'Mengolah sawah menghasilkan bahan makanan pokok.' },
+                    { icon: '🏭', name: 'Karyawan Pabrik', detail: 'Mengolah bahan mentah menjadi barang siap pakai.' },
+                    { icon: '🏪', name: 'Pedagang', detail: 'Menjual berbagai kebutuhan masyarakat di pasar/toko.' }
+                ]
+            },
+            gunung: {
+                title: '⛰️ Dataran Tinggi & Pegunungan',
+                color: 'emerald',
+                desc: 'Dataran tinggi memiliki udara yang sejuk dan tanah vulkanik yang subur, sangat cocok untuk perkebunan dan peternakan.',
+                jobs: [
+                    { icon: '🍃', name: 'Petani Teh & Kopi', detail: 'Merawat dan memetik daun teh serta biji kopi.' },
+                    { icon: '🥕', name: 'Petani Sayur & Buah', detail: 'Menanam wortel, kubis, stroberi, dan apel.' },
+                    { icon: '🐄', name: 'Peternak Sapi Perah', detail: 'Menghasilkan susu segar di daerah berudara sejuk.' }
+                ]
+            }
+        };
+
+        const funFacts = [
+            "Indonesia adalah negara maritim terbesar di dunia dengan lebih dari 17.000 pulau!",
+            "Daun teh hanya bisa tumbuh subur di daerah pegunungan yang sejuk seperti Puncak (Jawa Barat) dan Ciwidey.",
+            "Garam dapur yang kita makan berasal dari air laut yang dijemur di bawah sinar matahari oleh petani garam!",
+            "Ketika kamu membeli buku di toko, kamu berperan sebagai KONSUMEN, sedangkan penjaga toko adalah DISTRIBUTOR.",
+            "Indonesia terkenal sebagai penghasil rempah-rempah (cengkih, pala, lada) yang dicari oleh seluruh dunia!"
+        ];
+        let currentFactIdx = 0;
+
+        function selectRegion(key) {
+            playSound('click');
+            const data = regionData[key];
+            
+            // Update tampilan tombol tab wilayah
+            document.querySelectorAll('.reg-btn').forEach(btn => {
+                btn.className = 'reg-btn bg-white text-slate-700 border-2 border-slate-300 hover:bg-slate-50 px-5 py-2.5 rounded-2xl font-fredoka font-bold flex items-center gap-2 transition';
+            });
+            const activeBtn = document.getElementById('reg-btn-' + key);
+            activeBtn.className = `reg-btn bg-${data.color}-500 text-white border-2 border-${data.color}-600 px-5 py-2.5 rounded-2xl font-fredoka font-bold shadow-md flex items-center gap-2 transition`;
+
+            // Render konten wilayah
+            const container = document.getElementById('region-display');
+            container.className = `bg-white rounded-3xl p-6 sm:p-8 border-4 border-${data.color}-300 shadow-xl mb-6`;
+            
+            let jobsHtml = data.jobs.map(j => `
+                <div class="bg-${data.color}-50 p-4 rounded-2xl border-2 border-${data.color}-200 flex items-start gap-3">
+                    <div class="text-3xl bg-white p-2.5 rounded-xl shadow-sm">${j.icon}</div>
+                    <div>
+                        <h4 class="font-fredoka font-bold text-slate-800 text-lg">${j.name}</h4>
+                        <p class="text-slate-600 text-sm font-semibold">${j.detail}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            container.innerHTML = `
+                <h3 class="text-2xl font-bold text-${data.color}-700 mb-2">${data.title}</h3>
+                <p class="text-slate-600 font-semibold text-base mb-5 leading-relaxed">${data.desc}</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    ${jobsHtml}
+                </div>
+            `;
+        }
+
+        function nextFunFact() {
+            playSound('flip');
+            currentFactIdx = (currentFactIdx + 1) % funFacts.length;
+            const factEl = document.getElementById('fun-fact-text');
+            factEl.style.opacity = 0;
+            setTimeout(() => {
+                factEl.textContent = funFacts[currentFactIdx];
+                factEl.style.opacity = 1;
+            }, 150);
+        }
+
+        // ==========================================
+        // 6. MINI GAME MENCOCOKKAN PASANGAN
+        // ==========================================
+        const matchingPairs = [
+            { id: 1, left: '👨‍🍳 Koki membuat kue', right: 'Kegiatan Produksi 🎂' },
+            { id: 2, left: '🚚 Kurir mengantar paket', right: 'Kegiatan Distribusi 📦' },
+            { id: 3, left: '👧 Siswa memakai seragam', right: 'Kegiatan Konsumsi 👕' },
+            { id: 4, left: '🎣 Nelayan mencari ikan', right: 'Pekerjaan Daerah Pantai 🏖️' },
+            { id: 5, left: '🍃 Pemetik daun teh', right: 'Pekerjaan Dataran Tinggi ⛰️' }
+        ];
+
+        let selectedLeftId = null;
+        let matchedCount = 0;
+
+        function initMatchingGame() {
+            selectedLeftId = null;
+            matchedCount = 0;
+            document.getElementById('game-stars').textContent = '0 / 5';
+            document.getElementById('game-win-banner').classList.add('hidden');
+
+            const leftCol = document.getElementById('game-left-col');
+            const rightCol = document.getElementById('game-right-col');
+
+            // Acak urutan kiri dan kanan
+            const shuffledLeft = [...matchingPairs].sort(() => Math.random() - 0.5);
+            const shuffledRight = [...matchingPairs].sort(() => Math.random() - 0.5);
+
+            leftCol.innerHTML = shuffledLeft.map(item => `
+                <button id="left-card-${item.id}" onclick="selectLeftCard(${item.id})" 
+                    class="w-full text-left p-4 rounded-2xl bg-white border-2 border-sky-300 hover:border-sky-500 font-bold text-slate-800 shadow-sm transition flex items-center justify-between">
+                    <span>${item.left}</span>
+                    <span class="text-sky-400 text-sm">Pilih</span>
+                </button>
+            `).join('');
+
+            rightCol.innerHTML = shuffledRight.map(item => `
+                <button id="right-card-${item.id}" onclick="selectRightCard(${item.id})" 
+                    class="w-full text-left p-4 rounded-2xl bg-white border-2 border-amber-300 hover:border-amber-500 font-bold text-slate-800 shadow-sm transition flex items-center justify-between">
+                    <span>${item.right}</span>
+                    <span class="text-amber-400 text-sm">Cocokkan</span>
+                </button>
+            `).join('');
+        }
+
+        function selectLeftCard(id) {
+            const btn = document.getElementById('left-card-' + id);
+            if (btn.disabled) return;
+            playSound('click');
+
+            // Reset highlight kiri sebelumnya
+            document.querySelectorAll('#game-left-col button:not(:disabled)').forEach(b => {
+                b.classList.remove('bg-sky-500', 'text-white', 'border-sky-600', 'scale-105');
+                b.classList.add('bg-white', 'text-slate-800');
+            });
+
+            selectedLeftId = id;
+            btn.classList.remove('bg-white', 'text-slate-800');
+            btn.classList.add('bg-sky-500', 'text-white', 'border-sky-600', 'scale-105');
+        }
+
+        function selectRightCard(rightId) {
+            const rightBtn = document.getElementById('right-card-' + rightId);
+            if (rightBtn.disabled) return;
+
+            if (selectedLeftId === null) {
+                playSound('wrong');
+                showToast('Pilih dulu kartu di Kolom Kiri ya!', '👈');
+                return;
+            }
+
+            const leftBtn = document.getElementById('left-card-' + selectedLeftId);
+
+            if (selectedLeftId === rightId) {
+                // BENAR!
+                playSound('correct');
+                matchedCount++;
+                document.getElementById('game-stars').textContent = `${matchedCount} / 5`;
+                
+                leftBtn.disabled = true;
+                rightBtn.disabled = true;
+                
+                leftBtn.className = 'w-full text-left p-4 rounded-2xl bg-emerald-100 border-2 border-emerald-500 font-bold text-emerald-900 opacity-80 flex items-center justify-between';
+                leftBtn.innerHTML += ' <span>✅</span>';
+
+                rightBtn.className = 'w-full text-left p-4 rounded-2xl bg-emerald-100 border-2 border-emerald-500 font-bold text-emerald-900 opacity-80 flex items-center justify-between';
+                rightBtn.innerHTML += ' <span>✅</span>';
+
+                selectedLeftId = null;
+                showToast('Tepat sekali! Kamu dapat 1 bintang!', '⭐');
+
+                if (matchedCount === matchingPairs.length) {
+                    playSound('win');
+                    confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+                    document.getElementById('game-win-banner').classList.remove('hidden');
+                }
+            } else {
+                // SALAH!
+                playSound('wrong');
+                rightBtn.classList.add('bg-rose-100', 'border-rose-500');
+                showToast('Ups, belum cocok! Coba pasangan lainnya.', '😅');
+                setTimeout(() => {
+                    rightBtn.classList.remove('bg-rose-100', 'border-rose-500');
+                }, 600);
+            }
+        }
+
+        // ==========================================
+        // 7. EVALUASI KUIS & SERTIFIKAT
+        // ==========================================
+        const quizQuestions = [
+            {
+                emoji: '🌾',
+                q: 'Kegiatan menghasilkan atau membuat barang dan jasa untuk memenuhi kebutuhan disebut...',
+                options: ['Distribusi', 'Produksi', 'Konsumsi', 'Transportasi'],
+                answer: 1,
+                exp: 'Produksi adalah kegiatan menghasilkan barang/jasa, contohnya petani menanam padi atau penjahit membuat pakaian.'
+            },
+            {
+                emoji: '🚚',
+                q: 'Pak Budi bekerja sebagai sopir truk yang mengantar sayur-sayuran dari desa ke pasar kota. Pak Budi melakukan kegiatan...',
+                options: ['Konsumsi', 'Produksi', 'Distribusi', 'Rekreasi'],
+                answer: 2,
+                exp: 'Menyalurkan barang dari penghasil ke pasar/pembeli disebut Distribusi, dan pelakunya adalah Distributor.'
+            },
+            {
+                emoji: '🍛',
+                q: 'Ketika kamu makan bakso di kantin sekolah, kamu berperan sebagai...',
+                options: ['Produsen', 'Distributor', 'Konsumen', 'Kurir'],
+                answer: 2,
+                exp: 'Orang yang menggunakan, memakan, atau menghabiskan barang/jasa disebut Konsumen.'
+            },
+            {
+                emoji: '🏖️',
+                q: 'Sebagian besar penduduk yang tinggal di daerah pantai bekerja sebagai...',
+                options: ['Petani teh dan kopi', 'Nelayan dan petani garam', 'Peternak sapi perah', 'Penebang kayu hutan'],
+                answer: 1,
+                exp: 'Daerah pantai kaya akan hasil laut sehingga masyarakatnya banyak bekerja sebagai nelayan dan petani garam.'
+            },
+            {
+                emoji: '⛰️',
+                q: 'Tanaman perkebunan yang sangat cocok ditanam di daerah pegunungan yang sejuk adalah...',
+                options: ['Kelapa dan bakau', 'Teh dan stroberi', 'Padi dan tembakau', 'Rumput laut'],
+                answer: 1,
+                exp: 'Teh dan stroberi membutuhkan udara yang sejuk dan tanah subur di daerah dataran tinggi/pegunungan.'
+            },
+            {
+                emoji: '🤝',
+                q: 'Sikap yang tepat terhadap berbagai jenis pekerjaan orang lain di sekitar kita adalah...',
+                options: ['Saling menghargai dan menghormati', 'Mengejek pekerjaan yang kotor', 'Merasa pekerjaan sendiri paling hebat', 'Tidak mau berteman'],
+                answer: 0,
+                exp: 'Semua pekerjaan yang halal sangat berjasa bagi kehidupan kita, sehingga kita harus saling menghargai!'
+            }
+        ];
+
+        let currentQIndex = 0;
+        let quizScore = 0;
+        let questionAnswered = false;
+
+        function renderQuizQuestion() {
+            questionAnswered = false;
+            const qData = quizQuestions[currentQIndex];
+
+            document.getElementById('quiz-progress-text').textContent = `Soal ${currentQIndex + 1} dari ${quizQuestions.length}`;
+            document.getElementById('quiz-progress-bar').style.width = `${((currentQIndex + 1) / quizQuestions.length) * 100}%`;
+            document.getElementById('quiz-emoji').textContent = qData.emoji;
+            document.getElementById('quiz-question').textContent = qData.q;
+            document.getElementById('quiz-explanation').classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+
+            const letters = ['A', 'B', 'C', 'D'];
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = qData.options.map((opt, idx) => `
+                <button onclick="selectQuizOption(${idx})" id="q-opt-${idx}"
+                    class="text-left p-4 rounded-2xl bg-slate-50 hover:bg-purple-50 border-2 border-slate-300 hover:border-purple-400 font-bold text-slate-800 transition flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-xl bg-purple-200 text-purple-900 flex items-center justify-center font-fredoka shrink-0">${letters[idx]}</span>
+                    <span>${opt}</span>
+                </button>
+            `).join('');
+        }
+
+        function selectQuizOption(selectedIdx) {
+            if (questionAnswered) return;
+            questionAnswered = true;
+
+            const qData = quizQuestions[currentQIndex];
+            const isCorrect = selectedIdx === qData.answer;
+            const expBox = document.getElementById('quiz-explanation');
+
+            // Warnai semua tombol
+            qData.options.forEach((_, idx) => {
+                const btn = document.getElementById(`q-opt-${idx}`);
+                btn.disabled = true;
+                if (idx === qData.answer) {
+                    btn.className = 'text-left p-4 rounded-2xl bg-emerald-100 border-2 border-emerald-500 font-bold text-emerald-900 flex items-center gap-3 shadow-sm';
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.className = 'text-left p-4 rounded-2xl bg-rose-100 border-2 border-rose-500 font-bold text-rose-900 flex items-center gap-3';
+                } else {
+                    btn.className = 'text-left p-4 rounded-2xl bg-slate-50 border-2 border-slate-200 font-bold text-slate-400 flex items-center gap-3 opacity-60';
+                }
+            });
+
+            if (isCorrect) {
+                playSound('correct');
+                quizScore++;
+                document.getElementById('quiz-score-live').textContent = `Skor: ${Math.round((quizScore / quizQuestions.length) * 100)}`;
+                expBox.className = 'rounded-2xl p-4 mb-6 border-2 bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold text-sm sm:text-base';
+                expBox.innerHTML = `🎉 <strong>Benar Sekali!</strong> ${qData.exp}`;
+            } else {
+                playSound('wrong');
+                expBox.className = 'rounded-2xl p-4 mb-6 border-2 bg-rose-50 border-rose-400 text-rose-900 font-semibold text-sm sm:text-base';
+                expBox.innerHTML = `💡 <strong>Kurang Tepat!</strong> ${qData.exp}`;
+            }
+
+            expBox.classList.remove('hidden');
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.textContent = currentQIndex === quizQuestions.length - 1 ? 'Lihat Sertifikat Juara! 🏆' : 'Soal Berikutnya ➡️';
+            nextBtn.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            playSound('click');
+            if (currentQIndex < quizQuestions.length - 1) {
+                currentQIndex++;
+                renderQuizQuestion();
+            } else {
+                showCertificate();
+            }
+        }
+
+        function showCertificate() {
+            playSound('win');
+            confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('certificate-container').classList.remove('hidden');
+
+            const finalScore = Math.round((quizScore / quizQuestions.length) * 100);
+            document.getElementById('cert-student-name').textContent = studentName;
+            document.getElementById('cert-final-score').textContent = finalScore;
+
+            let predicate = '🌟 PENJELAJAH IPS HEBAT! 🌟';
+            if (finalScore === 100) predicate = '👑 MAHA GURU IPS NUSANTARA! 👑';
+            else if (finalScore >= 80) predicate = '🏆 JUARA IPS TELADAN! 🏆';
+            else if (finalScore >= 60) predicate = '⭐ PENJELAJAH IPS PINTAR! ⭐';
+
+            document.getElementById('cert-predicate').textContent = predicate;
+
+            const today = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+            document.getElementById('cert-date').textContent = today;
+        }
+
+        function restartQuiz() {
+            playSound('click');
+            currentQIndex = 0;
+            quizScore = 0;
+            document.getElementById('quiz-score-live').textContent = 'Skor: 0';
+            document.getElementById('certificate-container').classList.add('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            renderQuizQuestion();
+        }
+
+        // ==========================================
+        // 8. INISIALISASI SAAT HALAMAN DIMUAT
+        // ==========================================
+        window.onload = function() {
+            selectRegion('pantai');
+            initMatchingGame();
+            renderQuizQuestion();
+        };
+    </script>
+</body>
+</html>
